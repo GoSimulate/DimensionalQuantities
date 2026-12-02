@@ -1,21 +1,21 @@
 name: Licence compliance PR comment
+
 on:
   workflow_run:
-    workflows: [Licence compliance pilot]
+    workflows: [Licence compliance]
     types: [completed]
+
 permissions:
-  contents: read
   actions: read
   pull-requests: write
+
 jobs:
   comment:
-    if: github.event.workflow_run.event == 'pull_request' && (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    if: >-
+      ${{ github.event.workflow_run.event == 'pull_request' &&
+          (github.event.workflow_run.conclusion == 'success' ||
+           github.event.workflow_run.conclusion == 'failure') }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Update PR comment
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/comment-licence-results.py
+      - uses: GoSimulate/shared-workflows/actions/licence-compliance-comment@main
