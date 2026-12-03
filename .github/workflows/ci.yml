@@ -19,6 +19,9 @@ jobs:
         with:
           groups: |
             build:
+              - .editorconfig
+              - global.json
+              - .github/scripts/check-package.py
               - src/
               - .github/workflows/ci.yml
       - name: Check conventional PR title
