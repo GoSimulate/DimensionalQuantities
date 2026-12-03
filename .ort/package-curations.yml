@@ -1,5 +1,1 @@
-# Deliberate test input. DiffPlex is not being relicensed.
-- id: "NuGet::DiffPlex:1.7.2"
-  curations:
-    comment: "Temporary controlled failure for canonical licence workflow verification."
-    concluded_license: "GPL-3.0-only"
+[]
