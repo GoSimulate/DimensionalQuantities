@@ -1,0 +1,5 @@
+# Deliberate test input. PolySharp is not being relicensed.
+- id: "NuGet::PolySharp:1.16.0"
+  curations:
+    comment: "Temporary controlled failure for combined licence workflow verification."
+    concluded_license: "GPL-3.0-only"
