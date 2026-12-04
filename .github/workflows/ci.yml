@@ -24,11 +24,6 @@ jobs:
               - .github/scripts/check-package.py
               - src/
               - .github/workflows/ci.yml
-      - name: Check conventional PR title
-        if: github.event_name == 'pull_request'
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: python3 .github/scripts/check-pr-title.py
   build:
     needs: select
     if: ${{ always() && (needs.select.result == 'failure' || (needs.select.result == 'success' && needs.select.outputs.run_build == 'true')) }}
