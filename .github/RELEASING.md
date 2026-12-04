@@ -18,15 +18,15 @@ CD runs on pushes to `main` affecting production source or the CD workflow, and
 can also be dispatched manually on `main`. The existing source filter excludes
 test-only changes. Release runs are serialized. The release job checks out the
 same SHA used for versioning, then explicitly restores, builds, tests, packs, and
-validates the package. `requarks/changelog-action` generates release notes from
-the previous tag to that SHA without writing a changelog file.
+validates the package.
 
 After validation, NuGet trusted publishing obtains a short-lived credential using
 `NuGet/login` and the repository's `NUGET_USER` variable. Separate publish steps
 push the package to nuget.org and the repository owner's GitHub Packages feed.
 GitHub Packages uses `GITHUB_TOKEN`; no PAT is needed. Finally,
 `ncipollo/release-action` creates the `vX.Y.Z` tag at the tested SHA and a GitHub
-release with the notes and package attached. Only the release job receives
+release with GitHub-generated notes comparing the previous tag with that SHA,
+and the package attached. Only the release job receives
 `contents: write`, `packages: write`, and `id-token: write` permissions.
 
 ## Local checks

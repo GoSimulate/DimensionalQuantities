@@ -67,17 +67,6 @@ jobs:
           -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -p:RepositoryUrl="$REPOSITORY_URL"
       - name: Check NuGet packages
         run: python3 .github/scripts/check-package.py "$VERSION"
-      - name: Generate release notes
-        id: notes
-        uses: requarks/changelog-action@v1.10.3
-        with:
-          token: ${{ github.token }}
-          fromTag: ${{ github.sha }}
-          toTag: ${{ needs.version.outputs.current }}
-          writeToFile: false
-          useGitmojis: false
-          includeRefIssues: false
-          excludeTypes: ''
       - name: NuGet trusted publishing login
         uses: NuGet/login@v1
         id: nuget-login
@@ -104,7 +93,8 @@ jobs:
           token: ${{ github.token }}
           tag: ${{ needs.version.outputs.next }}
           commit: ${{ github.sha }}
-          body: ${{ steps.notes.outputs.changes }}
+          generateReleaseNotes: true
+          generateReleaseNotesPreviousTag: ${{ needs.version.outputs.current }}
           artifacts: artifacts/packages/*.nupkg,artifacts/packages/*.snupkg
           artifactErrorsFailBuild: true
           makeLatest: true
