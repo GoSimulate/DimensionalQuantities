@@ -21,7 +21,6 @@ jobs:
             build:
               - .editorconfig
               - global.json
-              - .github/scripts/check-package.py
               - src/
               - .github/workflows/ci.yml
   build:
@@ -53,8 +52,6 @@ jobs:
           dotnet pack src/DimensionalQuantities.slnx
           -c Release --no-build --no-restore -o artifacts/packages
           -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -p:RepositoryUrl="$REPOSITORY_URL"
-      - name: Check NuGet packages
-        run: python3 .github/scripts/check-package.py "$VERSION"
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

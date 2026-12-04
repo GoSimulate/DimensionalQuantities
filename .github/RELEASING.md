@@ -1,8 +1,9 @@
 # CI and releases
 
 Pull requests require a conventional title. CI runs explicit restore, Release build,
-test, pack, and package-layout checks. Tests use Microsoft Testing Platform with
-.NET 10. Packing uses `--no-build` and the outputs of the preceding solution build.
+test, and pack steps. Integration tests cover packaged consumers, interoperability,
+and symbols. Tests use Microsoft Testing Platform with the SDK pinned in `global.json`.
+Packing uses `--no-build` and the outputs of the preceding solution build.
 CI uses package version `0.0.0-ci`; build and pack receive the same version and
 repository metadata.
 
@@ -16,11 +17,10 @@ not committed to the repository.
 
 CD runs on pushes to `main` affecting production source or the CD workflow, and
 can also be dispatched manually on `main`. The existing source filter excludes
-test-only changes. Release runs are serialized. The release job checks out the
-same SHA used for versioning, then explicitly restores, builds, tests, packs, and
-validates the package.
+test-only changes. Release runs are serialised. The release job checks out the
+same SHA used for versioning, then explicitly restores, builds, tests, and packs.
 
-After validation, NuGet trusted publishing obtains a short-lived credential using
+After tests and packing, NuGet trusted publishing obtains a short-lived credential using
 `NuGet/login` and the repository's `NUGET_USER` variable. Separate publish steps
 push the package to nuget.org and the repository owner's GitHub Packages feed.
 GitHub Packages uses `GITHUB_TOKEN`; no PAT is needed. Finally,
@@ -31,11 +31,11 @@ and the package attached. Only the release job receives
 
 ## Local checks
 
-Run the Restore, Build, Test, Pack, and Check NuGet package commands shown in
+Run the Restore, Build, Test, and Pack commands shown in
 `.github/workflows/ci.yml` from the repository root. Set `VERSION=0.0.0-ci` and
 `REPOSITORY_URL=https://github.com/GoSimulate/DimensionalQuantities` in the shell
 environment first. Use the SDK pinned in `global.json`. These checks validate
-build and package behavior; hosted authentication, action API calls, and
+build and package behaviour; hosted authentication, action API calls, and
 publication are verified by GitHub Actions.
 
 ## Recovering a failed release
