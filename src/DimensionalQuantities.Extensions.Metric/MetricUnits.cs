@@ -30,6 +30,7 @@ internal static class MetricUnits
 	[QuantityUnit(typeof(Pressure))]
 	[QuantityUnit(typeof(Stress))]
 	[QuantityUnit(typeof(YoungsModulus))]
+	[QuantityUnit(typeof(BulkModulus))]
 	[UnitFactor(typeof(MetricSymbols.Pascal))]
 	private sealed class PascalUnit { }
 	[QuantityUnit(typeof(Energy))]

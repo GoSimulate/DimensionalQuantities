@@ -108,6 +108,7 @@ public sealed class MetricConversionsTests
 		double[] result =
 		[
 			pressure.AsPascals(), stress.AsPascals(), modulus.AsKiloPascals(),
+			BulkModulus.FromMegaPascals(1).AsMegaPascals(),
 			SpecificPower.FromWattsPerKilogram(1).AsWattsPerKilogram(),
 			SpecificPowerLoss.FromWattsPerKilogram(1).AsWattsPerKilogram(),
 			PowerDensity.FromWattsPerCubicMetre(1).AsWattsPerCubicMetre(),

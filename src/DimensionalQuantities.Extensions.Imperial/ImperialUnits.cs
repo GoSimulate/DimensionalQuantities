@@ -98,6 +98,7 @@ internal static class ImperialUnits
 	[QuantityUnit(typeof(Pressure))]
 	[QuantityUnit(typeof(Stress))]
 	[QuantityUnit(typeof(YoungsModulus))]
+	[QuantityUnit(typeof(BulkModulus))]
 	[UnitFactor(typeof(ImperialSymbols.Psi))]
 	private sealed class PressureUnit { }
 

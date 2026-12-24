@@ -17,6 +17,7 @@ internal static class CgsEmagUnits
 	[QuantityUnit(typeof(Pressure))]
 	[QuantityUnit(typeof(Stress))]
 	[QuantityUnit(typeof(YoungsModulus))]
+	[QuantityUnit(typeof(BulkModulus))]
 	[UnitFactor(typeof(CgsEmagSymbols.Barye))]
 	private sealed class PressureUnit { }
 
