@@ -97,6 +97,8 @@ public sealed class QuantityGeneratorTests
 
 	[Test]
 	[Arguments("Length.FromMetres(2) * Length.FromMetres(3)", "Area", 6)]
+	[Arguments("Power.FromSiBaseUnit(24) / (Length.FromMetres(2) * Temperature.FromKelvin(3))", "ThermalConductivity", 4)]
+	[Arguments("Energy.FromSiBaseUnit(24) / (Mass.FromGrams(2000) * Temperature.FromKelvin(3))", "SpecificHeatCapacity", 4)]
 	[Arguments("Current.FromAmps(2) * Current.FromAmps(3)", "CurrentSquared", 6)]
 	[Arguments("Current.FromAmps(2) * Current.FromAmps(3) * Resistance.FromSiBaseUnit(4)", "Power", 24)]
 	[Arguments("Current.FromAmps(2) * (Current.FromAmps(3) * Resistance.FromSiBaseUnit(4))", "Power", 24)]

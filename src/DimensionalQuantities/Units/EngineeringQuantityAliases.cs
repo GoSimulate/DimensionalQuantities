@@ -18,6 +18,8 @@ internal static class EngineeringQuantityAliases
 		{ new(Length: 2, Mass: 1, Time: -3), ["Power"] },
 		{ new(Length: 2, Time: -3), ["SpecificPower", "SpecificPowerLoss"] },
 		{ new(Temperature: -1), ["TemperatureCoefficient"] },
+		{ new(Length: 1, Mass: 1, Time: -3, Temperature: -1), ["ThermalConductivity"] },
+		{ new(Length: 2, Time: -2, Temperature: -1), ["SpecificHeatCapacity"] },
 		{ new(Length: -1, Mass: 1, Time: -3), ["PowerDensity", "VolumetricPowerLoss"] },
 		{ new(Time: 1, ElectricCurrent: 1), ["ElectricCharge"] },
 		{ new(Length: 2, Mass: 1, Time: -3, ElectricCurrent: -1), ["Voltage"] },
