@@ -133,6 +133,21 @@ public sealed class MetricConversionsTests
 	}
 
 	[Test]
+	public async Task ThermalConversionsApplyPrefixesToEachFactor()
+	{
+		ThermalConductivity conductivity = ThermalConductivity.FromPrefixedUnits(2, metrePrefixExponent: -3);
+		SpecificHeatCapacity heatCapacity = SpecificHeatCapacity.FromPrefixedUnits(3, gramPrefixExponent: 0);
+
+		using (Assert.Multiple())
+		{
+			await Assert.That(conductivity.AsWattsPerMetreKelvin()).IsEqualTo(2000);
+			await Assert.That(conductivity.AsPrefixedUnits(wattPrefixExponent: 3)).IsEqualTo(2);
+			await Assert.That(heatCapacity.AsJoulesPerKilogramKelvin()).IsEqualTo(3000);
+			await Assert.That(heatCapacity.AsPrefixedUnits(joulePrefixExponent: 3)).IsEqualTo(3);
+		}
+	}
+
+	[Test]
 	public async Task GenericPrefixConversionsApplyMetricScale()
 	{
 		using (Assert.Multiple())

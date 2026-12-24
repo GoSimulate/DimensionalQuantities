@@ -48,6 +48,16 @@ internal static class MetricUnits
 	[UnitFactor(typeof(MetricSymbols.Watt))]
 	[UnitFactor(typeof(Gram), Power = -1, PrefixExponent = 3)]
 	private sealed class SpecificPowerUnit { }
+	[QuantityUnit(typeof(ThermalConductivity))]
+	[UnitFactor(typeof(MetricSymbols.Watt))]
+	[UnitFactor(typeof(Metre), Power = -1)]
+	[UnitFactor(typeof(Kelvin), Power = -1)]
+	private sealed class ThermalConductivityUnit { }
+	[QuantityUnit(typeof(SpecificHeatCapacity))]
+	[UnitFactor(typeof(MetricSymbols.Joule))]
+	[UnitFactor(typeof(Gram), Power = -1, PrefixExponent = 3)]
+	[UnitFactor(typeof(Kelvin), Power = -1)]
+	private sealed class SpecificHeatCapacityUnit { }
 	[QuantityUnit(typeof(TemperatureCoefficient))]
 	[UnitFactor(typeof(Kelvin), Power = -1)]
 	private sealed class TemperatureCoefficientUnit { }
