@@ -39,14 +39,21 @@ jobs:
       - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
-      - name: Cache NuGet packages
-        uses: actions/cache@v6.1.0
+      - name: Restore cached NuGet packages
+        id: nuget-cache
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('**/NuGet.Config', '**/NuGet.config', '**/nuget.config') }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/global.json', '**/dotnet-tools.json', '**/packages.lock.json') }}
-          restore-keys: nuget-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('**/NuGet.Config', '**/NuGet.config', '**/nuget.config') }}-
+          key: nuget-dependencies-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('**/NuGet.Config', '**/NuGet.config', '**/nuget.config') }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/global.json', '**/dotnet-tools.json', '**/packages.lock.json') }}
+          restore-keys: nuget-dependencies-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('**/NuGet.Config', '**/NuGet.config', '**/nuget.config') }}-
       - name: Restore
         run: dotnet restore src/DimensionalQuantities.slnx
+      - name: Save restored NuGet packages before packaging tests
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ steps.nuget-cache.outputs.cache-primary-key }}
       - name: Build
         run: >-
           dotnet build src/DimensionalQuantities.slnx -c Release --no-restore
