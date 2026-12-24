@@ -70,6 +70,7 @@ public sealed class QuantitySourceEmitterTests
 	[Arguments("CurrentDensity", "CurrentPerLengthSquared")]
 	[Arguments("Pressure", "Stress")]
 	[Arguments("Pressure", "YoungsModulus")]
+	[Arguments("Pressure", "BulkModulus")]
 	[Arguments("Energy", "Torque")]
 	public async Task CatalogueAliasesShareTheCanonicalDimensionType(string alias, string equivalent)
 	{

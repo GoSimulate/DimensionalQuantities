@@ -13,7 +13,7 @@ internal static class EngineeringQuantityAliases
 		{ new(Time: -1), ["Frequency", "AngularVelocity"] },
 		{ new(Length: 1, Mass: 1, Time: -2), ["Force"] },
 		{ new(Length: -3, Mass: 1), ["Density"] },
-		{ new(Length: -1, Mass: 1, Time: -2), ["Pressure", "Stress", "YoungsModulus"] },
+		{ new(Length: -1, Mass: 1, Time: -2), ["Pressure", "Stress", "YoungsModulus", "BulkModulus"] },
 		{ new(Length: 2, Mass: 1, Time: -2), ["Energy", "Torque"] },
 		{ new(Length: 2, Mass: 1, Time: -3), ["Power"] },
 		{ new(Length: 2, Time: -3), ["SpecificPower", "SpecificPowerLoss"] },
