@@ -7,6 +7,15 @@ namespace DimensionalQuantities.Tests.Dimensions;
 public sealed class DimensionTests
 {
 	[Test]
+	[Arguments(-3, 1, 0, "kg/m³")]
+	[Arguments(-1, 1, -2, "kg/(m·s²)")]
+	[Arguments(0, 0, 0, "1")]
+	public async Task ToStringFormatsSiBaseUnits(int length, int mass, int time, string expected)
+	{
+		await Assert.That(new Dimension(length, mass, time).ToString()).IsEqualTo(expected);
+	}
+
+	[Test]
 	public async Task ComponentsPairNonzeroExponentsWithTheirNamesInSiOrder()
 	{
 		Dimension original = new(1, -2, new(3, 2), 4, 0, -6, 7);

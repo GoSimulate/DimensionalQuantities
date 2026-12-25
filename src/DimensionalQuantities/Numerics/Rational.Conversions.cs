@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace DimensionalQuantities.Numerics;
 
-internal readonly partial record struct Rational
+public readonly partial record struct Rational
 {
 	public static implicit operator Rational(byte value) => new(value);
 	public static implicit operator Rational(sbyte value) => new(value);

@@ -1,4 +1,6 @@
 using DimensionalQuantities.TypeSystem;
+using DimensionalQuantities.Dimensions;
+using DimensionalQuantities.Numerics;
 using AllAxes = DimensionalQuantities.TypeSystem.Quantity<DimensionalQuantities.TypeSystem.Dimension<
 	DimensionalQuantities.TypeSystem.TerminalHex1,
 	DimensionalQuantities.TypeSystem.TerminalHex2,
@@ -44,6 +46,24 @@ namespace DimensionalQuantities.Tests.TypeSystem;
 
 public sealed class QuantityTests
 {
+	[Test]
+	public async Task GetSiUnitsPreservesAllSevenExponentsThroughTheInterface()
+	{
+		IQuantity quantity = AllAxes.FromSiBaseUnit(42);
+		await Assert.That(quantity.GetSiUnits()).IsEqualTo(new Dimension(1, 2, -1, 3, -2, 1, 4));
+	}
+
+	[Test]
+	public async Task GetSiUnitsPreservesFractionalPowers()
+	{
+		Dimension units = SquareRootLength.FromSiBaseUnit(4).GetSiUnits();
+		using (Assert.Multiple())
+		{
+			await Assert.That(units.Length).IsEqualTo(new Rational(1, 2));
+			await Assert.That(units.ToString()).IsEqualTo("m¹⁄²");
+		}
+	}
+
 	[Test]
 	[Arguments(2, 3, true, false, true, false)]
 	[Arguments(3, 2, false, true, false, true)]
