@@ -10,7 +10,7 @@ namespace DimensionalQuantities.Roslyn.Discovery;
 internal static class QuantityDiscoveryCoordinator
 {
 	public static QuantityDiscoveryResult Discover(CSharpCompilation compilation, ImmutableArray<SyntaxTree> inputTrees,
-		QuantityGenerationPlan defaults, CancellationToken cancellationToken = default)
+		QuantityGenerationPlan defaults, ExtensionNamespace extensionNamespace, CancellationToken cancellationToken = default)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 		if (inputTrees.IsEmpty)
@@ -31,7 +31,7 @@ internal static class QuantityDiscoveryCoordinator
 			cancellationToken.ThrowIfCancellationRequested();
 			QuantityGenerationPlan plan = QuantityDiscovery.DiscoverWithPredefinedQuantities(defaults,
 				arithmetic, powers, methods, requested);
-			ImmutableArray<GeneratedSource> sources = DiscoverySourceComposer.Compose(plan, aliases);
+			ImmutableArray<GeneratedSource> sources = DiscoverySourceComposer.Compose(plan, aliases, extensionNamespace);
 			CSharpCompilation bound = compilation.AddGeneratedSources(sources);
 			BoundOperationResult found = BoundOperationDiscovery.Discover(bound, inputTrees, cancellationToken);
 			bool changed = AddNew(arithmetic, found.ArithmeticOperations);

@@ -1018,10 +1018,10 @@ public sealed class QuantityDiscoveryCoordinatorTests
 	{
 		using CancellationTokenSource cancellation = new();
 		cancellation.Cancel();
-		QuantityGenerationPlan defaults = DefaultQuantityDiscovery.Discover();
+		QuantityGenerationPlan defaultPlan = DefaultQuantityDiscovery.Discover();
 		CSharpCompilation compilation = CreateCompilation([]);
 
-		await Assert.That(() => QuantityDiscoveryCoordinator.Discover(compilation, [], defaults, cancellation.Token)).ThrowsExactly<OperationCanceledException>();
+		await Assert.That(() => QuantityDiscoveryCoordinator.Discover(compilation, [], defaultPlan, default, cancellation.Token)).ThrowsExactly<OperationCanceledException>();
 	}
 
 	[Test]
@@ -1259,14 +1259,9 @@ public sealed class QuantityDiscoveryCoordinatorTests
 	private static QuantityDiscoveryResult Discover(params string[] sources)
 	{
 		CSharpCompilation original = CreateCompilation(sources);
-		QuantityGenerationPlan defaults = DefaultQuantityDiscovery.Discover();
-		SyntaxTree[] defaultTrees =
-		[
-			CSharpSyntaxTree.ParseText(QuantitySourceEmitter.Emit([.. defaults.KnownQuantities, .. defaults.AdditionalQuantities]), _parseOptions, path: "Quantities.g.cs"),
-			CSharpSyntaxTree.ParseText(PowerSourceEmitter.Emit(defaults, "DefaultPowerExtensions"), _parseOptions, path: "DefaultPowers.g.cs"),
-			CSharpSyntaxTree.ParseText(PowerMethodSourceEmitter.Emit(defaults, "DefaultPowerMethodExtensions"), _parseOptions, path: "DefaultPowerMethods.g.cs")
-		];
-		return QuantityDiscoveryCoordinator.Discover(original.AddSyntaxTrees(defaultTrees), [.. original.SyntaxTrees], defaults, TestContext.Current!.Execution.CancellationToken);
+		QuantityGenerationPlan defaultPlan = DefaultQuantityDiscovery.Discover();
+		CSharpCompilation seeded = original.AddGeneratedSources(DiscoverySourceComposer.ComposeDefaults(defaultPlan, default));
+		return QuantityDiscoveryCoordinator.Discover(seeded, [.. original.SyntaxTrees], defaultPlan, default, TestContext.Current!.Execution.CancellationToken);
 	}
 
 	private static CSharpCompilation CreateCompilation(string[] sources)
