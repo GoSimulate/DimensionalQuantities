@@ -193,11 +193,17 @@ public sealed class PackagedGeneratorTests : IDisposable
 		Package imperial = PackageTestSupport.AddPackedPackage(repository, _fixture.GetPackage("DimensionalQuantities.Extensions.Imperial"));
 		ProjectCreator consumer = _workspace.CreateProject("AliasConsumer", """
 			using System.Linq;
+			using DimensionalQuantities.TypeSystem;
 
 			public static class Consumer
 			{
 				public static double DisplayDensity() =>
 					Density.UnitAliases.Single(unit => unit.Symbol == "g/cm³").FromSiBaseUnit(7850);
+
+				public static double DisplayGenericDensity() => Display(Density.FromSiBaseUnit(7850), "g/cm³");
+
+				private static double Display<TQuantity>(TQuantity value, string symbol) where TQuantity : IQuantity =>
+					UnitAliases.For<TQuantity>().Single(unit => unit.Symbol == symbol).FromSiBaseUnit(value.AsSiBaseUnit());
 
 				public static double EnterDensity() =>
 					UnitAliases.For(typeof(Density)).Single(unit => unit.Symbol == "kg/m³").ToSiBaseUnit(7850);
@@ -217,6 +223,7 @@ public sealed class PackagedGeneratorTests : IDisposable
 		using (Assert.Multiple())
 		{
 			await Assert.That(InvokeDouble(type, "DisplayDensity")).IsEqualTo(7.85);
+			await Assert.That(InvokeDouble(type, "DisplayGenericDensity")).IsEqualTo(7.85);
 			await Assert.That(InvokeDouble(type, "EnterDensity")).IsEqualTo(7850);
 			await Assert.That(InvokeDouble(type, "DisplayTemperature", "K")).IsEqualTo(273.15);
 			await Assert.That(InvokeDouble(type, "DisplayTemperature", "°C")).IsEqualTo(0);

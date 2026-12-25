@@ -7,7 +7,7 @@ namespace DimensionalQuantities.TypeSystem;
 
 /// <summary>A quantity whose dimension is encoded in its type and whose magnitude is stored in SI units.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public readonly record struct Quantity<TDimension>
+public readonly record struct Quantity<TDimension> : IQuantity
 {
 	// Each closed quantity type intentionally caches its own decoded dimension.
 	// ReSharper disable once StaticMemberInGenericType

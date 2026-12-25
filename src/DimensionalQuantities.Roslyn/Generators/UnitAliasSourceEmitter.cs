@@ -26,6 +26,10 @@ internal static class UnitAliasSourceEmitter
 					{{entries}}
 				};
 
+				/// <summary>Returns the named units available for <typeparamref name="TQuantity"/> in this compilation.</summary>
+				public static global::System.Collections.Generic.IReadOnlyList<global::DimensionalQuantities.Units.UnitAlias> For<TQuantity>()
+					where TQuantity : global::DimensionalQuantities.TypeSystem.IQuantity => For(typeof(TQuantity));
+
 				/// <summary>Returns the named units available for a quantity type in this compilation.</summary>
 				public static global::System.Collections.Generic.IReadOnlyList<global::DimensionalQuantities.Units.UnitAlias> For(global::System.Type quantityType) =>
 					_aliases.TryGetValue(quantityType, out var aliases) ? aliases : global::System.Array.Empty<global::DimensionalQuantities.Units.UnitAlias>();
@@ -37,7 +41,7 @@ internal static class UnitAliasSourceEmitter
 				{
 					/// <summary>Gets the named units available for this quantity in this compilation.</summary>
 					public static global::System.Collections.Generic.IReadOnlyList<global::DimensionalQuantities.Units.UnitAlias> UnitAliases =>
-						global::{{extensionNamespace.Name}}.UnitAliases.For(typeof(global::DimensionalQuantities.TypeSystem.Quantity<TDimension>));
+						global::{{extensionNamespace.Name}}.UnitAliases.For<global::DimensionalQuantities.TypeSystem.Quantity<TDimension>>();
 				}
 			}
 			""";
