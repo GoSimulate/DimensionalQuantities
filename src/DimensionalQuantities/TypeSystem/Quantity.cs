@@ -43,6 +43,9 @@ public readonly record struct Quantity<TDimension> : IQuantity
 	/// <summary>Returns the magnitude in coherent SI base units for its dimension.</summary>
 	public double AsSiBaseUnit() => ValueInSiBaseUnit;
 
+	/// <inheritdoc/>
+	public MathematicalDimension GetSiUnits() => _dimension.Value;
+
 	/// <summary>Interprets this quantity's stored SI magnitude as a difference without changing its value.</summary>
 	public Delta<Quantity<TDimension>> AsDelta() => new(ValueInSiBaseUnit);
 

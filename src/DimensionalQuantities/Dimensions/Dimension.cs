@@ -3,8 +3,8 @@ using DimensionalQuantities.Units;
 
 namespace DimensionalQuantities.Dimensions;
 
-/// <summary>An internal value describing the seven rational SI exponents.</summary>
-internal readonly record struct Dimension(
+/// <summary>The exact powers of metres, kilograms, seconds, amperes, kelvin, moles and candelas.</summary>
+public readonly record struct Dimension(
 	Rational Length = default,
 	Rational Mass = default,
 	Rational Time = default,
@@ -25,7 +25,7 @@ internal readonly record struct Dimension(
 	public static Dimension operator /(Dimension left, Dimension right) => left.Divide(right);
 
 	/// <summary>Pairs nonzero SI exponents with their quantity and unit names, in canonical SI axis order.</summary>
-	public IEnumerable<DimensionComponent> GetComponents()
+	internal IEnumerable<DimensionComponent> GetComponents()
 	{
 		if (Length != Rational.Zero)
 		{
@@ -62,6 +62,12 @@ internal readonly record struct Dimension(
 			yield return new(LuminousIntensity, _luminousIntensityUnit);
 		}
 	}
+
+	internal UnitExpression GetSiExpression() => new(GetComponents()
+		.Select(component => component.Unit.Expression.Terms.Single() with { Power = component.Exponent }).ToArray());
+
+	/// <summary>Formats the SI base units with superscript powers, or 1 for a dimensionless quantity.</summary>
+	public override string ToString() => this == default ? "1" : GetSiExpression().GetSymbol();
 
 	/// <summary>Adds corresponding exponents.</summary>
 	public Dimension Multiply(Dimension other) => new(

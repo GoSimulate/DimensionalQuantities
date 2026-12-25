@@ -22,8 +22,20 @@ public sealed class PackagedGeneratorTests : IDisposable
 		using PackageRepository repository = PackageRepository.Create(_workspace.Directory, new Uri("https://api.nuget.org/v3/index.json"));
 		Package core = PackageTestSupport.AddPackedPackage(repository, _fixture.GetPackage("DimensionalQuantities"));
 		ProjectCreator consumer = _workspace.CreateProject("CoreConsumer", """
+			using DimensionalQuantities.TypeSystem;
+			using DimensionalQuantities.Dimensions;
+			using DimensionalQuantities.Numerics;
+
 			public static class Consumer
 			{
+				public static double DensityLengthPower()
+				{
+					IQuantity density = Density.FromSiBaseUnit(7850);
+					Dimension units = density.GetSiUnits();
+					Rational exponent = units.Length;
+					return (double)exponent;
+				}
+
 				public static double ConvertLength() => Length.FromMetres(2.5).AsMetres();
 				public static double ConvertCurrent() => Current.FromAmps(3).AsAmps();
 				public static double CalculateArea() => (Length.FromMetres(2) * Length.FromMetres(3)).AsSiBaseUnit();
@@ -41,6 +53,7 @@ public sealed class PackagedGeneratorTests : IDisposable
 			await Assert.That(InvokeDouble(type, "ConvertCurrent")).IsEqualTo(3);
 			await Assert.That(InvokeDouble(type, "CalculateArea")).IsEqualTo(6);
 			await Assert.That(InvokeDouble(type, "NamedArea")).IsEqualTo(6);
+			await Assert.That(InvokeDouble(type, "DensityLengthPower")).IsEqualTo(-3);
 		}
 	}
 

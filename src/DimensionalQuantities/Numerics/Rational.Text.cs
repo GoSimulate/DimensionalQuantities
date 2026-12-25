@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace DimensionalQuantities.Numerics;
 
-internal readonly partial record struct Rational
+public readonly partial record struct Rational
 {
 	// Formatting applies the requested integer format to each component.
 	// Parsing accepts numeric integers and fractions; TryParse also accepts English names.
