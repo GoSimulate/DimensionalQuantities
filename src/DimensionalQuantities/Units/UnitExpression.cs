@@ -68,10 +68,15 @@ internal readonly record struct UnitExpression
 		StringBuilder numerator = new();
 		StringBuilder denominator = new();
 		bool hasNumerator = Terms.Any(term => term.Power > Rational.Zero);
-		bool hasDenominator = Terms.Any(term => term.Power < Rational.Zero);
+		int denominatorCount = Terms.Count(term => term.Power < Rational.Zero);
 		foreach (UnitTerm term in Terms)
 		{
 			StringBuilder destination = term.Power > Rational.Zero ? numerator : denominator;
+			if (destination.Length > 0)
+			{
+				destination.Append('·');
+			}
+
 			if (term.PrefixExponent != 0)
 			{
 				destination.Append(SiPrefixes.Entries[term.PrefixExponent].Symbol);
@@ -89,7 +94,12 @@ internal readonly record struct UnitExpression
 			return denominator.ToString();
 		}
 
-		return hasDenominator ? numerator + "/" + denominator : numerator.ToString();
+		return denominatorCount switch
+		{
+			0 => numerator.ToString(),
+			1 => $"{numerator}/{denominator}",
+			_ => $"{numerator}/({denominator})"
+		};
 	}
 
 	public bool Equals(UnitExpression other) => (Terms ?? []).SequenceEqual(other.Terms ?? []);

@@ -184,6 +184,47 @@ public sealed class PackagedGeneratorTests : IDisposable
 		}
 	}
 
+	[Test]
+	public async Task UnitAliasesCombineCoreAndReferencedPackagesWithoutNamespaceImports()
+	{
+		using PackageRepository repository = PackageRepository.Create(_workspace.Directory, new Uri("https://api.nuget.org/v3/index.json"));
+		PackageTestSupport.AddPackedPackage(repository, _fixture.GetPackage("DimensionalQuantities"));
+		Package metric = PackageTestSupport.AddPackedPackage(repository, _fixture.GetPackage("DimensionalQuantities.Extensions.Metric"));
+		Package imperial = PackageTestSupport.AddPackedPackage(repository, _fixture.GetPackage("DimensionalQuantities.Extensions.Imperial"));
+		ProjectCreator consumer = _workspace.CreateProject("AliasConsumer", """
+			using System.Linq;
+
+			public static class Consumer
+			{
+				public static double DisplayDensity() =>
+					Density.UnitAliases.Single(unit => unit.Symbol == "g/cm³").FromSiBaseUnit(7850);
+
+				public static double EnterDensity() =>
+					UnitAliases.For(typeof(Density)).Single(unit => unit.Symbol == "kg/m³").ToSiBaseUnit(7850);
+
+				public static double DisplayTemperature(string symbol) =>
+					Temperature.UnitAliases.Single(unit => unit.Symbol == symbol).FromSiBaseUnit(273.15);
+
+				public static double EnterTemperature() =>
+					UnitAliases.For(typeof(Temperature)).Single(unit => unit.Symbol == "°F").ToSiBaseUnit(32);
+			}
+			""", metric, imperial);
+		_workspace.Build(consumer);
+
+		using PackageAssemblyContext context = new(_workspace.OutputDirectory("AliasConsumer"));
+		Type type = context.LoadFromAssemblyPath(Path.Combine(_workspace.OutputDirectory("AliasConsumer"), "AliasConsumer.dll"))
+			.GetType("Consumer", throwOnError: true)!;
+		using (Assert.Multiple())
+		{
+			await Assert.That(InvokeDouble(type, "DisplayDensity")).IsEqualTo(7.85);
+			await Assert.That(InvokeDouble(type, "EnterDensity")).IsEqualTo(7850);
+			await Assert.That(InvokeDouble(type, "DisplayTemperature", "K")).IsEqualTo(273.15);
+			await Assert.That(InvokeDouble(type, "DisplayTemperature", "°C")).IsEqualTo(0);
+			await Assert.That(Math.Round(InvokeDouble(type, "DisplayTemperature", "°F"), 10)).IsEqualTo(32);
+			await Assert.That(Math.Round(InvokeDouble(type, "EnterTemperature"), 10)).IsEqualTo(273.15);
+		}
+	}
+
 	private static double InvokeDouble(Type type, string method, params object[] arguments)
 		=> (double)type.GetMethod(method)!.Invoke(null, arguments)!;
 

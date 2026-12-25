@@ -33,13 +33,14 @@ internal static class UnitConversionSourceEmitter
 		ConversionDefinition[] named = quantity.IncludeNamed
 			? CollectConversions(quantity.Units, quantity.GenerateSiPrefixes ? prefixes : [])
 				.Select(conversion => new ConversionDefinition($"From{conversion.Key}", $"As{conversion.Key}", [],
-					FormatExponent(conversion.Value.Exponent), conversion.Value.Scale, conversion.Value.OffsetBeforeScale))
+					FormatExponent(conversion.Value.Expression.GetSiScaleExponent()), conversion.Value.Expression.GetScale(),
+					conversion.Value.OffsetBeforeScale, conversion.Value.Expression.GetSymbol()))
 				.ToArray()
 			: [];
 		ConversionDefinition[] conversions = quantity.GeneratePrefixConversions && quantity.Units[0].OffsetBeforeScale is null
 			? [generic, .. named] : named;
 		string variableName = char.ToLowerInvariant(quantity.ExtensionName[0]) + quantity.ExtensionName[1..];
-		string className = classNamePrefix + (quantity.ExtensionClassName ?? quantity.ExtensionName) + "Extensions";
+		string className = GetClassName(quantity, classNamePrefix);
 		if (!SyntaxFacts.IsValidIdentifier(className) || !SyntaxFacts.IsValidIdentifier(variableName)
 			|| conversions.Any(conversion => !SyntaxFacts.IsValidIdentifier(conversion.FactoryName)
 				|| !SyntaxFacts.IsValidIdentifier(conversion.AccessorName)
@@ -51,10 +52,17 @@ internal static class UnitConversionSourceEmitter
 		string factories = string.Join("\n\t\t", conversions.Select(conversion => RenderFactory(quantity.ReceiverType, conversion)));
 		string accessors = string.Join("\n\t\t", conversions.Select(conversion => RenderAccessor(variableName, conversion)));
 		string deltaAccessors = string.Join("\n\t\t", conversions.Select(RenderDeltaAccessor));
+		string aliases = string.Join(",\n\t\t\t", named.Select(conversion =>
+			$"new({SymbolDisplay.FormatLiteral(conversion.Symbol!, true)}, {GetScaleExpression(conversion)}, {FormatDouble(conversion.OffsetBeforeScale ?? 0)})"));
 
 		return $$"""
 			{{accessibility}} static class {{className}}
 			{
+				public static global::DimensionalQuantities.Units.UnitAlias[] CreateUnitAliases() =>
+				[
+					{{aliases}}
+				];
+
 				extension({{quantity.ReceiverType}})
 				{
 					{{factories}}
@@ -73,50 +81,56 @@ internal static class UnitConversionSourceEmitter
 			""";
 	}
 
-	private static IReadOnlyDictionary<string, (Rational Exponent, double Scale, double? OffsetBeforeScale)> CollectConversions(
+	internal static string GetClassName(UnitConversionSpec quantity, string prefix) =>
+		prefix + (quantity.ExtensionClassName ?? quantity.ExtensionName) + "Extensions";
+
+	private static IReadOnlyDictionary<string, UnitConversion> CollectConversions(
 		IReadOnlyList<UnitDefinition> units, int[] generatedPrefixes)
 	{
-		Dictionary<string, (Rational Exponent, double Scale, double? OffsetBeforeScale)> conversions = new(StringComparer.Ordinal);
-		foreach ((string name, Rational exponent, double scale, double? offset) in units.SelectMany(unit => GetConversions(unit, generatedPrefixes)))
+		Dictionary<string, UnitConversion> conversions = new(StringComparer.Ordinal);
+		foreach ((string name, UnitConversion conversion) in units.SelectMany(unit => GetConversions(unit, generatedPrefixes)))
 		{
-			if (conversions.TryGetValue(name, out (Rational Exponent, double Scale, double? OffsetBeforeScale) existing)
-				&& existing != (exponent, scale, offset))
+			if (conversions.TryGetValue(name, out UnitConversion existing))
 			{
-				throw new InvalidOperationException($"Unit {name} has conflicting SI conversions.");
+				if (existing.Expression.GetSiScaleExponent() != conversion.Expression.GetSiScaleExponent()
+					|| existing.Expression.GetScale() != conversion.Expression.GetScale()
+					|| existing.OffsetBeforeScale != conversion.OffsetBeforeScale)
+				{
+					throw new InvalidOperationException($"Unit {name} has conflicting SI conversions.");
+				}
+
+				continue;
 			}
 
-			if (!conversions.ContainsKey(name))
-			{
-				conversions.Add(name, (exponent, scale, offset));
-			}
+			conversions.Add(name, conversion);
 		}
 
 		return conversions;
 	}
 
-	private static IEnumerable<(string Name, Rational Exponent, double Scale, double? OffsetBeforeScale)> GetConversions(
-		UnitDefinition unit, int[] generatedPrefixes)
-		=> GetStandardConversions(unit, generatedPrefixes).Concat(unit.AdditionalConversions
-			.Select(conversion => (conversion.Expression.GetName(unit.Expression), conversion.Expression.GetSiScaleExponent(),
-				conversion.Expression.GetScale(), conversion.OffsetBeforeScale)));
-
-	private static IEnumerable<(string Name, Rational Exponent, double Scale, double? OffsetBeforeScale)> GetStandardConversions(
-		UnitDefinition unit, int[] generatedPrefixes)
+	private static IEnumerable<(string Name, UnitConversion Conversion)> GetConversions(UnitDefinition unit, int[] generatedPrefixes)
 	{
 		UnitExpression expression = unit.Expression;
 		int firstNumerator = Array.FindIndex(expression.Terms, term => term.Power > Rational.Zero);
 		if (firstNumerator < 0 || generatedPrefixes.Length == 0 || unit.OffsetBeforeScale is not null)
 		{
-			yield return (expression.GetName(), expression.GetSiScaleExponent(), expression.GetScale(), unit.OffsetBeforeScale);
-			yield break;
+			yield return (expression.GetName(), new(expression, unit.OffsetBeforeScale));
+		}
+		else
+		{
+			foreach (int prefix in generatedPrefixes.Prepend(0))
+			{
+				UnitExpression prefixed = expression.WithPrefix(firstNumerator, prefix);
+				yield return (prefixed.GetName(expression, firstNumerator), new(prefixed));
+			}
 		}
 
-		foreach (int prefix in generatedPrefixes.Prepend(0))
+		foreach (UnitConversion additional in unit.AdditionalConversions)
 		{
-			UnitExpression prefixed = expression.WithPrefix(firstNumerator, prefix);
-			yield return (prefixed.GetName(expression, firstNumerator), prefixed.GetSiScaleExponent(), prefixed.GetScale(), null);
+			yield return (additional.Expression.GetName(expression), additional);
 		}
 	}
+
 
 	private static PrefixParameterDefinition[] GetTermParameters(UnitExpression expression) => expression.Terms
 		.Select(term => new PrefixParameterDefinition(GetPrefixParameterName(term), term.PrefixExponent)).ToArray();
@@ -190,7 +204,7 @@ internal static class UnitConversionSourceEmitter
 	private static string FormatDouble(double value) => value.ToString("R", CultureInfo.InvariantCulture) + "d";
 
 	private sealed record ConversionDefinition(string FactoryName, string AccessorName, PrefixParameterDefinition[] PrefixParameters,
-		string ScaleExponentExpression, double Scale, double? OffsetBeforeScale);
+		string ScaleExponentExpression, double Scale, double? OffsetBeforeScale, string? Symbol = null);
 
 	private sealed record PrefixParameterDefinition(string Name, int DefaultExponent);
 }
