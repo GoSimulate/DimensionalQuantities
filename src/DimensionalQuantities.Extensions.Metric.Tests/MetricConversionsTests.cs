@@ -6,6 +6,12 @@ namespace DimensionalQuantities.Extensions.Metric.Tests;
 public sealed class MetricConversionsTests
 {
 	[Test]
+	public async Task UnitAliasesGroupCompoundDenominators()
+	{
+		await Assert.That(ThermalConductivity.UnitAliases.Select(unit => unit.Symbol)).Contains("W/(m·K)");
+	}
+
+	[Test]
 	public async Task CatalogueFactoriesConvertToExpectedSiValues()
 	{
 		double[] result =

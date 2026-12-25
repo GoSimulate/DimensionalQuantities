@@ -27,6 +27,33 @@ public sealed class UnitProviderGenerationTests
 		""";
 
 	[Test]
+	public async Task LocalProviderAndBaseUnitsShareTheQuantityCatalogue()
+	{
+		const string consumer = """
+			using System.Linq;
+			public static class Consumer
+			{
+				public static double[] Values() =>
+				[
+					Length.UnitAliases.Single(unit => unit.Symbol == "ft").ToSiBaseUnit(1),
+					UnitAliases.For(typeof(Length)).Single(unit => unit.Symbol == "mm").FromSiBaseUnit(1),
+					Density.UnitAliases.Count
+				];
+			}
+			""";
+		QuantityGeneratorTest test = new()
+		{
+			TestBehaviors = TestBehaviors.SkipGeneratedSourcesCheck
+		};
+		test.TestState.Sources.Add(FootProvider);
+		test.TestState.Sources.Add(consumer);
+
+		await test.RunAsync(TestContext.Current!.Execution.CancellationToken);
+		double[] result = Evaluate(test.Compilation, "Consumer");
+		await Assert.That(result).IsEquivalentTo(new[] { 0.3048, 1000, 0 });
+	}
+
+	[Test]
 	public async Task IndependentProviderGeneratesScaledFactoriesAndAccessors()
 	{
 		const string consumer = """

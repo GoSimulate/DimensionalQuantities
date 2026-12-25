@@ -45,6 +45,7 @@ public sealed class QuantityGenerator : IIncrementalGenerator
 			}
 
 			CSharpCompilation withProviders = original.AddGeneratedSources(providerSources);
+			output.AddSource("UnitAliases.g.cs", SourceText.From(UnitAliasSourceEmitter.Emit(withProviders, defaultPlan, extensionNamespace), Encoding.UTF8));
 			foreach (Diagnostic diagnostic in GenerationDiagnostics.FindInvalidEnglishExponents(original, sourceTrees, output.CancellationToken))
 			{
 				output.ReportDiagnostic(diagnostic);
