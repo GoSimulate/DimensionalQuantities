@@ -17,6 +17,46 @@ public sealed class PackageInteroperabilityTests : IDisposable
 	}
 
 	[Test]
+	public async Task FriendAssemblyCanUseTheSameGeneratedExtensionsAsItsLibrary()
+	{
+		using PackageRepository repository = PackageRepository.Create(_workspace.Directory, new Uri("https://api.nuget.org/v3/index.json"));
+		PackageTestSupport.AddPackedPackage(repository, _fixture.GetPackage("DimensionalQuantities"));
+		Package metric = PackageTestSupport.AddPackedPackage(repository, _fixture.GetPackage("DimensionalQuantities.Extensions.Metric"));
+
+		// Replacing punctuation with underscores would give both assemblies the same namespace.
+		ProjectCreator library = _workspace.CreateProject("Motor-Library", """
+			[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Motor_Library")]
+
+			internal static class Winding
+			{
+				internal static Length WireLength() => Length.FromMetres(3);
+				internal static double ReferenceValue() => (WireLength() * Current.FromAmps(2)).Squared().AsPrefixedUnits();
+			}
+			""", metric);
+		_workspace.Pack(library, "Motor-Library", repository, out Package libraryPackage);
+
+		ProjectCreator friend = _workspace.CreateProject("Motor_Library", """
+			public static class Consumer
+			{
+				public static double Area() => Winding.WireLength().Squared().AsSiBaseUnit();
+				public static double Difference() =>
+					(Winding.WireLength() * Current.FromAmps(4)).Squared().AsPrefixedUnits() - Winding.ReferenceValue();
+			}
+			""", libraryPackage);
+		_workspace.Build(friend);
+
+		string outputDirectory = _workspace.OutputDirectory("Motor_Library");
+		using PackageAssemblyContext context = new(outputDirectory);
+		Type consumer = context.LoadFromAssemblyPath(Path.Combine(outputDirectory, "Motor_Library.dll"))
+			.GetType("Consumer", throwOnError: true)!;
+		using (Assert.Multiple())
+		{
+			await Assert.That(InvokeDouble(consumer, "Area")).IsEqualTo(9);
+			await Assert.That(InvokeDouble(consumer, "Difference")).IsEqualTo(108);
+		}
+	}
+
+	[Test]
 	public async Task AffineTemperatureConversionsAndDeltasWorkAcrossPackages()
 	{
 		using PackageRepository repository = PackageRepository.Create(_workspace.Directory, new Uri("https://api.nuget.org/v3/index.json"));

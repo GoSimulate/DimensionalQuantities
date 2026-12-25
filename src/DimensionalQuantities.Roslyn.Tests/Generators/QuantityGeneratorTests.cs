@@ -46,7 +46,7 @@ public sealed class QuantityGeneratorTests
 	}
 
 	[Test]
-	public async Task SemanticPipelineResolvesPostInitialisationQuantityAliasesAndFactories()
+	public async Task OtherGeneratorsCanResolveQuantityAliasesAndFactories()
 	{
 		const string source = """
 			public static class Consumer
