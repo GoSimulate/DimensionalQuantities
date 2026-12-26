@@ -38,12 +38,4 @@
         <InternalsVisibleTo Include="DimensionalQuantities.Roslyn"/>
         <InternalsVisibleTo Include="DimensionalQuantities.Roslyn.Tests"/>
     </ItemGroup>
-    <ItemGroup>
-        <Compile Update="Numerics\Rational.Conversions.cs">
-            <DependentUpon>Rational.cs</DependentUpon>
-        </Compile>
-        <Compile Update="Numerics\Rational.Text.cs">
-            <DependentUpon>Rational.cs</DependentUpon>
-        </Compile>
-    </ItemGroup>
 </Project>
