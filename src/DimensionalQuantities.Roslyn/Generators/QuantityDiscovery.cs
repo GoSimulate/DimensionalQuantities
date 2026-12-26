@@ -122,7 +122,9 @@ internal static class QuantityDiscovery
 				return;
 			}
 
-			UnitDefinition unit = new(DimensionNameGenerator.GetQuantityName(dimension), dimension.GetSiExpression());
+			UnitTerm[] terms = dimension.GetComponents()
+				.Select(component => component.Unit.Expression.Terms.Single() with { Power = component.Exponent }).ToArray();
+			UnitDefinition unit = new(DimensionNameGenerator.GetQuantityName(dimension), terms);
 			additionalQuantities.Add(new(dimension, [unit], false));
 		}
 

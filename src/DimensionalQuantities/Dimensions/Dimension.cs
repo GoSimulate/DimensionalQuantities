@@ -63,12 +63,6 @@ public readonly record struct Dimension(
 		}
 	}
 
-	internal UnitExpression GetSiExpression() => new(GetComponents()
-		.Select(component => component.Unit.Expression.Terms.Single() with { Power = component.Exponent }).ToArray());
-
-	/// <summary>Formats the SI base units with superscript powers, or 1 for a dimensionless quantity.</summary>
-	public override string ToString() => this == default ? "1" : GetSiExpression().GetSymbol();
-
 	/// <summary>Adds corresponding exponents.</summary>
 	public Dimension Multiply(Dimension other) => new(
 		Length + other.Length,

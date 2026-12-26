@@ -57,11 +57,7 @@ public sealed class QuantityTests
 	public async Task GetSiUnitsPreservesFractionalPowers()
 	{
 		Dimension units = SquareRootLength.FromSiBaseUnit(4).GetSiUnits();
-		using (Assert.Multiple())
-		{
-			await Assert.That(units.Length).IsEqualTo(new Rational(1, 2));
-			await Assert.That(units.ToString()).IsEqualTo("m¹⁄²");
-		}
+		await Assert.That(units.Length).IsEqualTo(new Rational(1, 2));
 	}
 
 	[Test]
